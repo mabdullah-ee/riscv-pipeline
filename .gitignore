@@ -1,0 +1,26 @@
+# Icarus Verilog & GTKWave
+sim
+*.vvp
+*.vcd
+*.fst
+*.gtkw
+
+# QuestaSim / ModelSim
+work/
+transcript
+vsim.wlf
+*.wlf
+modelsim.ini
+
+# Yosys / nextpnr / IceStorm (iCEBreaker FPGA)
+*.json
+*.asc
+*.bin
+*.rpt
+
+# Python & OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
