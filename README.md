@@ -1,31 +1,28 @@
 # 5-Stage Pipelined RISC-V (RV32I) Processor
 
-A synthesizable 32-bit, 5-stage pipelined RISC-V (`RV32I`) processor written in SystemVerilog, featuring hardware data forwarding, load-use hazard detection, and a parameterized branch predictor (No Prediction, Static BTFN, and 2-bit Dynamic BHT + BTB).
+Synthesizable 32-bit, 5-stage pipelined RV32I processor in SystemVerilog with hardware hazard resolution and dynamic branch prediction.
 
-Microarchitecture based on Harris & Harris, *Digital Design and Computer Architecture: RISC-V Edition* (Section 7.5).
+## Architecture Overview
 
-## Architecture Highlights
-- **Pipeline Stages:** `IF` → `ID` → `EX` → `MEM` → `WB` separated by synchronous pipeline registers (`IF/ID`, `ID/EX`, `EX/MEM`, `MEM/WB`).
-- **ISA Subset:** Core RV32I R-type, I-type ALU, `lw`/`sw`, all 6 conditional branches (`beq`, `bne`, `blt`, `bge`, `bltu`, `bgeu`), `jal`/`jalr`, `lui`, and `auipc`.
-- **Hazard Resolution:**
-  - EX/MEM and MEM/WB forwarding paths to EX operands, branch comparator, JALR target adder, and store data.
-  - 1-cycle load-use stall (`stall_f`, `stall_d`, `flush_e`).
-  - Internal WB-to-ID register file bypass.
-  - Priority rule: EX misprediction redirect overrides stalls.
-- **Branch Prediction (`BP_MODE`):**
-  - `0`: No prediction (always fetch `PC + 4`).
-  - `1`: Static Backward-Taken / Forward-Not-Taken (BTFN) in ID.
-  - `2`: 2-bit saturating BHT + full-PC-tag BTB in IF.
+A classic five-stage (`IF` → `ID` → `EX` → `MEM` → `WB`) RISC-V processor partitioned cleanly across the `ID/EX` boundary for parallel front-end and back-end development, targeting Icarus Verilog (`iverilog -g2012`), QuestaSim, and optional Lattice iCE40UP5K FPGA synthesis.
 
-## Repository Layout
-- `rtl/` — Synthesizable SystemVerilog modules (compatible with `iverilog -g2012` and QuestaSim).
-- `tb/` — Self-checking top-level testbench (`tb_top.sv`) with performance counters and unit testbenches.
-- `tests/` — RV32I assembly tests (`T1`–`T10`), Venus-assembled `.hex` images, and golden memory files (`expected/`).
-- `tools/` — Hex formatting (`hexclean.py`), regression runner (`run_all.sh`), and CPI parser (`parse_results.py`).
-- `docs/` — Architecture specification, frozen interface contract (`interface.md`), and verified waveforms.
+- **Datapath & ISA**: Core RV32I R-type and I-type ALU operations, word-aligned `lw`/`sw`, all six conditional branches, `jal`/`jalr`, `lui`, and `auipc` across synchronous pipeline registers (`IF/ID`, `ID/EX`, `EX/MEM`, `MEM/WB`).
+- **Hazard Resolution**: Full EX/MEM and MEM/WB data forwarding (feeding the ALU, branch comparator, JALR target adder, and store-data path), internal WB-to-ID register file bypass, 1-cycle load-use stall insertion, and EX-stage redirect/flush arbitration.
+- **Branch Prediction (`BP_MODE`)**: Parameterized across Mode `0` (no prediction), Mode `1` (static BTFN in ID), and Mode `2` (32-entry 2-bit saturating BHT + full-PC-tag BTB in IF), evaluated with built-in cycle, retired-instruction, mispredict, and stall counters.
 
-## Simulation & Verification Flow
-1. Assemble RV32I `.s` tests (`.text` section only) using [Venus](https://venus.cs61c.org/).
-2. Clean the hex output for `$readmemh`:
-   ```bash
-   python3 tools/hexclean.py tests/t01_alu.hex
+## Documentation
+
+Architectural specifications and interface contracts are located in [`docs/`](docs/):
+
+- [`5-Stage Pipelined RISC-V Processor Specification.pdf`](docs/5-Stage%20Pipelined%20RISC-V%20Processor%20Specification.pdf) — Complete microarchitecture, hazard timing, branch predictor, and verification specification.
+- [`interface.md`](docs/interface.md) — Frozen Front-End / Back-End pipeline register fields and cross-boundary control signals.
+
+## Verification & Simulation
+
+Assemble `.s` tests in Venus (`.text` section only), format the hex image, and run simulation or full regression across all prediction modes:
+
+```bash
+python3 tools/hexclean.py tests/t01_alu.hex             # Clean Venus hex output for $readmemh
+iverilog -g2012 -o sim rtl/*.sv tb/tb_top.sv && vvp sim # Compile and run self-checking testbench
+bash tools/run_all.sh                                   # Run T1–T10 regression across BP_MODE 0, 1, and 2
+gtkwave dump.vcd                                        # Inspect pipeline and hazard waveforms
