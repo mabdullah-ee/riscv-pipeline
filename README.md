@@ -15,8 +15,7 @@ A classic five-stage (`IF` → `ID` → `EX` → `MEM` → `WB`) RISC-V processo
 Architectural specifications and interface contracts are located in [`docs/`](docs/):
 
 - [`5-Stage Pipelined RISC-V Processor Specification.pdf`](docs/5-Stage%20Pipelined%20RISC-V%20Processor%20Specification.pdf) — Complete microarchitecture, hazard timing, branch predictor, and verification specification.
-- [`interface.pdf`](docs/interface.pdf) — Frozen Front-End / Back-End interface contract, file-path ownership, and boundary/top-level module port lists.
-- [`interface.md`](docs/interface.md) — Markdown reference of the frozen Front-End / Back-End pipeline register fields and cross-boundary control signals.
+- [`Subsystem Interface Contract & Naming Specification.pdf`](docs/Subsystem%20Interface%20Contract%20&%20Naming%20Specification.pdf) — Frozen Front-End / Back-End interface contract, file-path ownership, and boundary/top-level module port lists.
 
 ## Verification & Simulation
 
