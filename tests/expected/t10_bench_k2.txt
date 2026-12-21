@@ -1,0 +1,13 @@
+# Expected data memory values for T10 Kernel 2 (tests/t10_bench_k2.s)
+# 10x10 Nested Loop with Load-Use Dependencies: acc = 6050 (0x17A2), outer = 10, inner = 100
+00000000 000017a2
+00000004 0000000a
+00000008 00000064
+# Verify initialized arrays arr_a[0..9] (0x40..0x64) and arr_b[0..9] (0x80..0xA4)
+00000040 00000001
+00000050 00000005
+00000064 0000000a
+00000080 0000000a
+00000090 00000032
+000000a4 00000064
+000007fc 00000001

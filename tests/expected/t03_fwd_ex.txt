@@ -1,0 +1,10 @@
+# Expected data memory values for T3 (tests/t03_fwd_ex.s)
+# Format: <byte_addr_hex> <expected_word_hex>
+00000000 00000063
+00000004 0000001e
+00000008 ffffffec
+0000000c ffffffd8
+00000010 0000000e
+00000014 00000000
+00000018 0000005a
+000007fc 00000001

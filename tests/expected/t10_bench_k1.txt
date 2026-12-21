@@ -1,0 +1,6 @@
+# Expected data memory values for T10 Kernel 1 (tests/t10_bench_k1.s)
+# Count-and-Sum of even integers i = 0..99: sum = 2450 (0x0992), i = 100 (0x64), count = 50 (0x32)
+00000000 00000992
+00000004 00000064
+00000008 00000032
+000007fc 00000001
