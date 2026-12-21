@@ -63,9 +63,9 @@ FAILURES=0
 PASSES=0
 
 echo "============================================================"
-echo "  1. Back-End Unit Testbenches"
+echo "  1. Unit Testbenches"
 echo "============================================================"
-UNIT_MODS=(alu branch_cmp dmem ex_mem mem_wb forwarding_unit hazard_unit)
+UNIT_MODS=(alu branch_cmp dmem ex_mem mem_wb forwarding_unit hazard_unit branch_predictor)
 for mod in "${UNIT_MODS[@]}"; do
     vvp_out="${TMP_DIR}/unit_${mod}.vvp"
     if "${IVERILOG}" -g2012 -Wall -o "${vvp_out}" "rtl/${mod}.sv" "tb/tb_${mod}.sv" && "${VVP}" "${vvp_out}"; then
@@ -75,6 +75,15 @@ for mod in "${UNIT_MODS[@]}"; do
         FAILURES=$((FAILURES + 1))
     fi
 done
+if "${IVERILOG}" -g2012 -Wall -o "${TMP_DIR}/unit_frontend.vvp" \
+        rtl/pc_logic.sv rtl/imem.sv rtl/if_id.sv rtl/immgen.sv \
+        rtl/control.sv rtl/regfile.sv rtl/id_ex.sv tb/tb_frontend.sv && \
+        "${VVP}" "${TMP_DIR}/unit_frontend.vvp"; then
+    PASSES=$((PASSES + 1))
+else
+    echo "FAIL: unit test tb_frontend" >&2
+    FAILURES=$((FAILURES + 1))
+fi
 
 # Auto-detect whether Person A's rtl/riscv_top.sv has been upgraded to the Section 7 contract
 if [ "${RUN_MODE}" = "auto" ]; then
@@ -125,8 +134,11 @@ for hex_path in "${HEX_FILES[@]}"; do
     if [ -f "${exp_path}" ]; then
         extra_plusargs+=("+EXP=${exp_path}")
     fi
-    if [[ "${base}" == t03* ]]; then
+    if [[ "${base}" == t03* ]] || [[ "${base}" == t04* ]] || [[ "${base}" == t09* ]]; then
         extra_plusargs+=("+EXPECT_STALLS=0")
+    fi
+    if [[ "${base}" == t05* ]]; then
+        extra_plusargs+=("+EXPECT_STALLS=8")
     fi
 
     for mode in 0 1 2; do

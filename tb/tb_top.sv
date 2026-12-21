@@ -45,6 +45,8 @@ module tb_top;
     string dump_mem_file;
 
     int err_cnt;
+    int dmem_checked;
+    int reg_checked;
     bit halted;
 
     riscv_top #(
@@ -71,16 +73,20 @@ module tb_top;
                 vcd_file = "dump.vcd";
             end
             $dumpfile(vcd_file);
-            $dumpvars(0, tb_top);
+            $dumpvars(0);
         end
     end
 
-    // Verify expected data memory entries from file
+    // Verify expected data memory and register file entries from file
+    // Supported line formats:
+    //   <byte_addr_hex> <expected_word_hex>  -> checks dmem[byte_addr[11:2]]
+    //   x<reg_dec>      <expected_word_hex>  -> checks regfile x<reg_dec>
     task automatic verify_expected_memory(input string path);
         int fd;
         int rc;
         int line_num;
         int checked_cnt;
+        int exp_reg;
         logic [31:0] exp_addr;
         logic [31:0] exp_val;
         logic [31:0] got_val;
@@ -100,7 +106,26 @@ module tb_top;
                 rc = $fgets(line, fd);
                 line_num = line_num + 1;
                 if (rc > 0) begin
-                    if ($sscanf(line, "%h %h", exp_addr, exp_val) == 2) begin
+                    if ($sscanf(line, "x%d %h", exp_reg, exp_val) == 2) begin
+                        if ((exp_reg < 0) || (exp_reg > 31)) begin
+                            $display("FAIL: invalid register index x%0d on line %0d of %s",
+                                     exp_reg, line_num, path);
+                            err_cnt = err_cnt + 1;
+                        end else begin
+                            got_val = (exp_reg == 0) ? 32'd0 : u_dut.u_regfile.regs[exp_reg];
+                            if ((exp_reg == 0) && (u_dut.u_regfile.regs[0] !== 32'd0)) begin
+                                $display("FAIL: regfile[0] corrupted: got=0x%08h exp=0x00000000",
+                                         u_dut.u_regfile.regs[0]);
+                                err_cnt = err_cnt + 1;
+                            end else if (got_val !== exp_val) begin
+                                $display("FAIL: reg x%0d mismatch: got=0x%08h exp=0x%08h",
+                                         exp_reg, got_val, exp_val);
+                                err_cnt = err_cnt + 1;
+                            end
+                            checked_cnt = checked_cnt + 1;
+                            reg_checked = reg_checked + 1;
+                        end
+                    end else if ($sscanf(line, "%h %h", exp_addr, exp_val) == 2) begin
                         got_val = u_dut.u_dmem.mem[exp_addr[11:2]];
                         if (got_val !== exp_val) begin
                             $display("FAIL: dmem[0x%08h] (word %0d) mismatch: got=0x%08h exp=0x%08h",
@@ -108,6 +133,7 @@ module tb_top;
                             err_cnt = err_cnt + 1;
                         end
                         checked_cnt = checked_cnt + 1;
+                        dmem_checked = dmem_checked + 1;
                     end
                 end
             end
@@ -134,6 +160,9 @@ module tb_top;
             for (w = 0; w < 1024; w = w + 1) begin
                 $fwrite(fd, "%08x %08x\n", w * 4, u_dut.u_dmem.mem[w]);
             end
+            for (w = 0; w < 32; w = w + 1) begin
+                $fwrite(fd, "x%02d %08x\n", w, (w == 0) ? 32'd0 : u_dut.u_regfile.regs[w]);
+            end
             $fclose(fd);
         end
     endtask
@@ -150,6 +179,8 @@ module tb_top;
         mispredicts     = 0;
         load_use_stalls = 0;
         err_cnt         = 0;
+        dmem_checked    = 0;
+        reg_checked     = 0;
         halted          = 1'b0;
 
         // Synchronous active-high reset for 2 clock cycles
@@ -204,7 +235,13 @@ module tb_top;
             err_cnt = err_cnt + 1;
         end
 
-        // Optional expected memory image verification
+        // Always verify x0 immutability
+        if (u_dut.u_regfile.regs[0] !== 32'd0) begin
+            $display("FAIL: regfile[0] non-zero at halt: got=0x%08h", u_dut.u_regfile.regs[0]);
+            err_cnt = err_cnt + 1;
+        end
+
+        // Optional expected memory/register image verification
         if ($value$plusargs("EXP=%s", exp_file)) begin
             verify_expected_memory(exp_file);
         end
@@ -215,7 +252,8 @@ module tb_top;
         end
 
         if (err_cnt == 0) begin
-            $display("PASS: %s (BP_MODE=%0d)", `HEX_FILE, BP_MODE_CFG);
+            $display("PASS: %s (BP_MODE=%0d, dmem_checks=%0d, reg_checks=%0d)",
+                     `HEX_FILE, BP_MODE_CFG, dmem_checked, reg_checked);
         end else begin
             $display("FAIL: %s (BP_MODE=%0d, %0d errors)", `HEX_FILE, BP_MODE_CFG, err_cnt);
             $fatal(1);

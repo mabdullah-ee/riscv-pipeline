@@ -1,0 +1,26 @@
+# Expected data memory and register values for t09_wb_bypass (tests/t09_wb_bypass.s)
+# Format: <byte_addr_hex> <expected_word_hex>  or  x<reg> <expected_word_hex>
+00000000 abcddfff
+00000004 0000002a
+00000008 00000064
+0000000c 00000042
+00000010 00000084
+00000014 00000000
+00000018 ffffffff
+0000001c 0000006c
+00000040 00000042
+000007f8 abcddfff
+000007fc 00000001
+x0 00000000
+x4 0000002a
+x8 00000064
+x12 00000042
+x16 00000084
+x19 00000000
+x20 fffff800
+x21 000007ff
+x22 ffffffff
+x23 abcddfff
+x24 0000006c
+x26 abcddfff
+x31 00000001

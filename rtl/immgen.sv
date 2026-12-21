@@ -6,7 +6,7 @@ module immgen (
     assign opcode = id_instr[6:0];
 
     always_comb begin
-        unique case (opcode)
+        case (opcode)
             7'b0010011, // I-type ALU
             7'b0000011, // lw
             7'b1100111: // jalr

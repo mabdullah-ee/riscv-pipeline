@@ -25,12 +25,12 @@ module control (
         alu_a_sel  = 2'b00;
         alu_ctrl   = 4'b0000;
 
-        unique case (opcode)
+        case (opcode)
             7'b0110011: begin // R-type
                 reg_write = 1'b1;
                 alu_src_b = 1'b0;
                 alu_a_sel = 2'b00;
-                unique case (funct3)
+                case (funct3)
                     3'b000:  alu_ctrl = funct7[5] ? 4'b0001 : 4'b0000; // SUB / ADD
                     3'b111:  alu_ctrl = 4'b0010; // AND
                     3'b110:  alu_ctrl = 4'b0011; // OR
@@ -47,7 +47,7 @@ module control (
                 reg_write = 1'b1;
                 alu_src_b = 1'b1;
                 alu_a_sel = 2'b00;
-                unique case (funct3)
+                case (funct3)
                     3'b000:  alu_ctrl = 4'b0000; // ADDI
                     3'b111:  alu_ctrl = 4'b0010; // ANDI
                     3'b110:  alu_ctrl = 4'b0011; // ORI

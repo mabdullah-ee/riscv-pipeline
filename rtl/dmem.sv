@@ -23,16 +23,10 @@ module dmem #(
     assign word_addr = addr[ADDR_W+1:2];
 
     // Combinational read
-    always_comb begin
-        if (mem_read) begin
-            read_data = mem[word_addr];
-        end else begin
-            read_data = 32'd0;
-        end
-    end
+    assign read_data = mem_read ? mem[word_addr] : 32'd0;
 
-    // Synchronous write
-    always_ff @(posedge clk) begin
+    // Synchronous write (uses always instead of always_ff because mem is zero-initialized in initial)
+    always @(posedge clk) begin
         if (mem_write) begin
             mem[word_addr] <= write_data;
         end
