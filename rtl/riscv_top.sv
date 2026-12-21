@@ -1,6 +1,6 @@
 module riscv_top #(
     parameter logic [1:0] BP_MODE = 2'd0,
-    parameter string HEX_FILE = "program.hex"
+    parameter HEX_FILE = "program.hex"
 ) (
     input  logic        clk,
     input  logic        rst,

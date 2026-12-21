@@ -225,6 +225,7 @@ finally {
     if (Test-Path $TmpDir) {
         Remove-Item -Recurse -Force $TmpDir -ErrorAction SilentlyContinue
     }
+    Remove-Item -Force -ErrorAction SilentlyContinue "tb_fe_prog.hex"
     Pop-Location
 }
 

@@ -1,6 +1,6 @@
 module imem #(
     parameter int WORDS = 1024,
-    parameter string HEX_FILE = "program.hex"
+    parameter HEX_FILE = "program.hex"
 ) (
     input  logic [31:0] if_pc,
     output logic [31:0] if_instr

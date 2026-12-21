@@ -84,6 +84,7 @@ else
     echo "FAIL: unit test tb_frontend" >&2
     FAILURES=$((FAILURES + 1))
 fi
+rm -f "${REPO_ROOT}/tb_fe_prog.hex"
 
 # Auto-detect whether Person A's rtl/riscv_top.sv has been upgraded to the Section 7 contract
 if [ "${RUN_MODE}" = "auto" ]; then

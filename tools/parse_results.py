@@ -57,7 +57,7 @@ def parse_lines(lines) -> list[dict]:
         cpi = (cycles / instr) if instr > 0 else 0.0
         # Spec Section 6.3 analytical CPI: 1 + load_use_freq*1 + misp_per_instr*2
         analytical_cpi = (1.0 + (stall / instr) + 2.0 * (misp / instr)) if instr > 0 else 0.0
-        acc = (1.0 - (misp / br)) * 100.0 if br > 0 else None
+        acc = (1.0 - (misp / br)) * 100.0 if (br > 0 and misp <= br) else None
         records.append({
             "kernel": kernel,
             "mode": mode,
@@ -128,7 +128,8 @@ def format_markdown_table(records: list[dict]) -> str:
     ]
     note = (
         "\n*Analytical CPI = 1 + (load_use_stalls / instr_ret) + 2*(mispredicts / instr_ret) "
-        "(excludes Mode 1 1-cycle ID taken-branch bubbles and pipeline fill)."
+        "(excludes Mode 1 1-cycle ID taken-branch bubbles and pipeline fill).\n"
+        "Note: Accuracy is shown as N/A when BR=0 or when MISP > BR due to unconditional jal/jalr redirects."
     )
     return "\n".join([hdr, sep, *body, note])
 
