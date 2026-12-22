@@ -12,10 +12,10 @@ A classic five-stage (`IF` → `ID` → `EX` → `MEM` → `WB`) RISC-V processo
 
 ## Repository Structure
 
-- `rtl/` — 16 SystemVerilog modules: `alu.sv`, `branch_cmp.sv`, `branch_predictor.sv`, `control.sv`, `dmem.sv`, `ex_mem.sv`, `forwarding_unit.sv`, `hazard_unit.sv`, `id_ex.sv`, `if_id.sv`, `imem.sv`, `immgen.sv`, `mem_wb.sv`, `pc_logic.sv`, `regfile.sv`, and `riscv_top.sv`[cite: 1].
+- `rtl/` — 16 SystemVerilog modules: `alu.sv`, `branch_cmp.sv`, `branch_predictor.sv`, `control.sv`, `dmem.sv`, `ex_mem.sv`, `forwarding_unit.sv`, `hazard_unit.sv`, `id_ex.sv`, `if_id.sv`, `imem.sv`, `immgen.sv`, `mem_wb.sv`, `pc_logic.sv`, `regfile.sv`, and `riscv_top.sv`.
 - `tb/` — Unit testbenches and top-level regression harnesses.
 - `tools/` — Regression and debug scripts (`run_all_questa.ps1`, `run_all.sh`, `wave_debug.do`).
-- `docs/waveforms/` — Saved charts and waveform captures (`chart_cpi_comparison.png`, `chart_cycles_mispredicts_stacked.png`, `chart_speedup_vs_m0.png`, `chart_verification_matrix.png`, `wf_branch_mispredict_flush.png`, `wf_forwarding_ex_mem.png`, `wf_load_use_stall.png`, `wf_x0_imutability.png`)[cite: 2].
+- `docs/waveforms/` — Saved charts and waveform captures (`chart_cpi_comparison.png`, `chart_cycles_mispredicts_stacked.png`, `chart_speedup_vs_m0.png`, `chart_verification_matrix.png`, `wf_branch_mispredict_flush.png`, `wf_forwarding_ex_mem.png`, `wf_load_use_stall.png`, `wf_x0_imutability.png`).
 
 ## Documentation
 
